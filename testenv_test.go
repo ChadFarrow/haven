@@ -17,6 +17,7 @@ import (
 func TestMain(m *testing.M) {
 	seedTestEnv()
 	config = loadConfig()
+	initDBBackends()
 	os.Exit(m.Run())
 }
 

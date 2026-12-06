@@ -88,32 +88,38 @@ func relayIndexHandler(relay, pubKey, name, description, wsURL string) http.Hand
 
 var (
 	privateRelay = khatru.NewRelay()
-	privateDB    = newDBBackend("db/private")
+	chatRelay    = khatru.NewRelay()
+	outboxRelay  = khatru.NewRelay()
+	inboxRelay   = khatru.NewRelay()
 )
 
+// The database handles are built by initDBBackends, not as package vars: a
+// package var is built before main reads .env, so LMDB_MAPSIZE, DB_ENGINE and
+// the Badger tuning would be ignored.
 var (
-	chatRelay = khatru.NewRelay()
-	chatDB    = newDBBackend("db/chat")
+	privateDB DBBackend
+	chatDB    DBBackend
+	outboxDB  DBBackend
+	inboxDB   DBBackend
+	blossomDB DBBackend
+	dbs       map[string]DBBackend
 )
 
-var (
-	outboxRelay = khatru.NewRelay()
-	outboxDB    = newDBBackend("db/outbox")
-)
-
-var (
-	inboxRelay = khatru.NewRelay()
-	inboxDB    = newDBBackend("db/inbox")
-)
-
-var blossomDB = newBlobDBBackend("db/blossom")
-
-var dbs = map[string]DBBackend{
-	"blossom": blossomDB,
-	"chat":    chatDB,
-	"inbox":   inboxDB,
-	"outbox":  outboxDB,
-	"private": privateDB,
+// initDBBackends builds the database handles from the loaded config. Call it
+// right after loadConfig, before anything opens or reads a database.
+func initDBBackends() {
+	privateDB = newDBBackend("db/private")
+	chatDB = newDBBackend("db/chat")
+	outboxDB = newDBBackend("db/outbox")
+	inboxDB = newDBBackend("db/inbox")
+	blossomDB = newBlobDBBackend("db/blossom")
+	dbs = map[string]DBBackend{
+		"blossom": blossomDB,
+		"chat":    chatDB,
+		"inbox":   inboxDB,
+		"outbox":  outboxDB,
+		"private": privateDB,
+	}
 }
 
 type DBBackend interface {

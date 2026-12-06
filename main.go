@@ -33,6 +33,7 @@ func main() {
 	// a maintainer's .env must not decide what tests do
 	_ = godotenv.Load(".env") // missing file is a clean checkout's normal state
 	config = loadConfig()
+	initDBBackends()
 
 	nostr.InfoLogger = log.New(io.Discard, "", 0)
 	slog.SetLogLoggerLevel(getLogLevelFromConfig())
