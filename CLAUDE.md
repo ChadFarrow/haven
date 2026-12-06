@@ -15,12 +15,12 @@ go build                     # Build binary
 ./haven import               # Import notes from seed relays
 ```
 
-No Makefile — use `go build` directly or goreleaser for cross-platform releases. `go.mod` needs Go 1.25 or
-later (`toolchain go1.25.14`).
+No Makefile — use `go build` directly or goreleaser for cross-platform releases. `go.mod` needs Go 1.26 or
+later (`toolchain go1.26.11`; 1.26.10 still has a known standard-library hole). Build with
+`GOTOOLCHAIN=local` and Go 1.26.11 on PATH, then check `go version -m <binary>`.
 
-Tests: `go test ./...`. In this fork the package-level `config = loadConfig()` runs before
-`a_testenv_test.go` seeds the environment, so the test binary exits with "OWNER_NPUB not set" unless the
-variables from `seedTestEnv` are exported first (upstream moved `loadConfig` into `main` for this).
+Tests: `go test ./...`. `loadConfig` runs in `main` (merged from upstream), so the tests need no
+exported variables.
 
 ## Architecture
 
